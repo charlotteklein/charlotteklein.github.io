@@ -1,0 +1,410 @@
+/* ==========================================================
+   ePortfolio — organic theme, ColorBrewer "Paired" palette
+   Colors live in tokens below; change them here only.
+   ========================================================== */
+
+:root {
+  /* ColorBrewer "Paired", 5 classes: colorbrewer2.org/?type=qualitative&scheme=Paired&n=5 */
+  --paired-1: #a6cee3; /* light blue  */
+  --paired-2: #1f78b4; /* blue        */
+  --paired-3: #b2df8a; /* light green */
+  --paired-4: #33a02c; /* green       */
+  /* Sunset orange sampled from the header photo; replaces the palette's pink (paired-5) */
+  --sunset: #e9a25e;
+
+  /* Neutrals (the palette has none, so text stays readable) */
+  --paper: #fbfaf5;
+  --paper-deep: color-mix(in srgb, var(--paired-1) 28%, var(--paper));
+  --ink: #1e2a30;
+  --ink-soft: #4c5a61;
+  --line: rgba(30, 42, 48, 0.16);
+
+  /* Roles: components use these, never the raw palette */
+  --accent: var(--paired-2);        /* links, emphasis, buttons */
+  --accent-strong: var(--ink);      /* button hover */
+  --text-accent: var(--paired-2);   /* small labels: eyebrows, years, dates */
+  --highlight: var(--sunset);       /* active zone / pin */
+  --deep: #0b2a45;                  /* deepest ocean zone */
+  --land: #101213;                  /* map: land */
+  --water: #3b8fc9;                 /* map: water */
+  --soft: var(--paired-1);          /* scrollbar, hovers, portrait */
+  --leaf-strong: var(--paired-4);   /* pebble borders */
+  --pebble-bg: color-mix(in srgb, var(--paired-3) 45%, var(--paper));
+  --on-light: #1e2a30;              /* text on pink/light fills, both themes */
+  --on-photo: #fff;                 /* text over the header photo */
+  --brand-hover: color-mix(in srgb, var(--paired-2) 55%, #fff); /* name + swirl on hover */
+
+  /* IBM Plex pairing: Sans for headings and UI labels, Serif for running text */
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Serif", Georgia, serif;
+
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --max: 72rem;
+
+  color-scheme: light; /* dark mode is off for now; to re-enable, use "light dark" here and (prefers-color-scheme: dark) below */
+}
+
+/* Dark palette (currently DISABLED: "not all" never matches). Light palette colors become the accents. */
+@media not all {
+  :root {
+    --paper: #151b1f;
+    --paper-deep: color-mix(in srgb, var(--paired-2) 16%, var(--paper));
+    --ink: #e8eef0;
+    --ink-soft: #a9b7bd;
+    --line: rgba(232, 238, 240, 0.15);
+
+    --accent: var(--paired-1);
+    --accent-strong: var(--paired-3);
+    --text-accent: var(--sunset);
+    --soft: color-mix(in srgb, var(--paired-2) 45%, var(--paper));
+    --leaf-strong: var(--paired-3);
+    --pebble-bg: color-mix(in srgb, var(--paired-4) 25%, var(--paper));
+  }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+/* The banner stays pinned; everything below it scrolls inside .page (content, then the footer). */
+body {
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh; overflow: hidden;
+  margin: 0;
+  background-color: var(--paper);
+  /* subtle paper grain */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.6em;
+  letter-spacing: -0.01em;
+}
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+h3 { font-size: 1.2rem; }
+
+p { margin: 0 0 1em; }
+a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+
+:focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -3rem; z-index: 2000;
+  background: var(--ink); color: var(--paper); padding: 0.5rem 1rem; border-radius: 1rem;
+}
+.skip-link:focus { top: 1rem; }
+
+.eyebrow {
+  font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-accent); margin-bottom: 0.8rem;
+}
+
+/* ---------- Header + tabs ---------- */
+/* The header is the banner: the Deception Pass photo (cropped to the sun and horizon) behind the name and tabs.
+   A dark gradient, heaviest at the bottom where the text sits, keeps the white text readable on the bright sky. */
+.site-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1.5rem;
+  min-height: clamp(7.5rem, 20dvh, 12rem);
+  padding: 1rem var(--gutter) 1rem;
+  /* The photo is cropped, not stretched: "cover" scales it to the header width, and the vertical position (27%)
+     picks the band with the sun, island and horizon. Raise that % to show more more water. */
+  background:
+    linear-gradient(to top, rgba(14, 24, 30, 0.7), rgba(14, 24, 30, 0.2) 65%, rgba(14, 24, 30, 0.1)),
+    url("../assets/deception_pass.jpg") center 30% / cover no-repeat;
+  background-color: #2b3a42; /* shown until the photo loads */
+  color: var(--on-photo);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  font: 600 clamp(1.5rem, 3.4vw, 2.2rem) var(--font-display); letter-spacing: -0.02em; color: var(--on-photo); text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  transition: color 0.2s;
+}
+.brand__swirl { width: 1.4em; height: 1.4em; fill: none; stroke: var(--paired-1); stroke-width: 2.4; stroke-linecap: round; transform: rotate(-20deg); transition: stroke 0.2s; }
+/* Hover/focus: name and swirl turn the palette's blue (lightened so it stays readable on the dark photo) */
+.brand:hover, .brand:focus-visible { color: var(--brand-hover); }
+.brand:hover .brand__swirl, .brand:focus-visible .brand__swirl { stroke: var(--brand-hover); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; }
+.tab {
+  font: 500 1.05rem var(--font-display); color: rgba(255, 255, 255, 0.88); cursor: pointer;
+  padding: 0.4rem 0.7rem; background: none; border: 0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transition: color 0.2s;
+}
+.tab:hover { color: #fff; }
+/* Selected: bold + underlined + green (the palette's light green, which reads well on the dark-shaded photo) */
+.tab[aria-selected="true"] {
+  font-weight: 700; color: var(--paired-3);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em;
+}
+.site-header :focus-visible { outline-color: #fff; }
+
+/* ---------- Panels ---------- */
+/* Each tab is a panel; only one is visible. A panel that is too tall scrolls inside itself. */
+/* .page = everything under the banner. It scrolls; main stretches so a short tab keeps the footer at the bottom. */
+.page { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size; /* lets the experience tab size itself to this area */ }
+/* Plain, thin scrollbar (a simple bar, no arrows or track) for the page and the project dialog */
+.page::-webkit-scrollbar, .dialog::-webkit-scrollbar { width: 10px; }
+.page::-webkit-scrollbar-track, .dialog::-webkit-scrollbar-track { background: transparent; }
+.dialog::-webkit-scrollbar-track { margin: 2.5rem 0 1.8rem; } /* stop short of the dialog's rounded right-hand corners */
+.page::-webkit-scrollbar-thumb, .dialog::-webkit-scrollbar-thumb { background: var(--soft); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.page::-webkit-scrollbar-thumb:hover, .dialog::-webkit-scrollbar-thumb:hover { background: var(--ink-soft); background-clip: padding-box; }
+.page::-webkit-scrollbar-button, .dialog::-webkit-scrollbar-button { display: none; }
+/* Firefox has no ::-webkit-scrollbar, so it gets the standard properties instead (they would override the rules above in Chrome/Edge) */
+@supports not selector(::-webkit-scrollbar) {
+  .page, .dialog { scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
+}
+main { flex: 1 0 auto; }
+.panel { animation: panel-in 0.25s ease-out; }
+.panel[hidden] { display: none; }
+.panel:focus { outline: none; }
+.panel__inner { max-width: var(--max); margin: 0 auto; padding: clamp(0.5rem, 1.5vw, 1rem) var(--gutter) clamp(1.5rem, 4vw, 3rem); } /* small top gap under the banner */
+.section__head { margin-bottom: 1.5rem; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Experience: callouts around the map, timeline bar beneath ---------- */
+/* The tab fills the screen under the banner, so the bar sits at the very bottom and the footer is a scroll away. */
+#panel-experience .panel__inner { display: flex; flex-direction: column; min-height: 100cqh; max-width: 84rem; padding-bottom: 0; }
+.experience { --cap: 3.75rem; position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 1rem 1.5rem; }
+.experience .section__head { margin: 0; }
+.experience__map { display: flex; flex-direction: column; margin: 0; }
+
+/* Ocean layers, darker the older they are. Boxes, close-ups and bar segments share these. */
+[data-depth] { --zone-ink: var(--ink); }
+[data-depth="0"] { --zone-bg: var(--paper-deep); }
+[data-depth="1"] { --zone-bg: var(--paired-1); }
+[data-depth="2"] { --zone-bg: color-mix(in srgb, var(--paired-2) 70%, var(--deep)); --zone-ink: #fff; }
+[data-depth="3"] { --zone-bg: var(--deep); --zone-ink: #fff; }
+
+/* Boxes: each one's round close-up straddles its top edge */
+.stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 26rem; justify-self: center; }
+.stop { position: relative; padding-top: calc(var(--cap) / 2); }
+.stop__card {
+  padding: 0 0.9rem 0.7rem; text-align: center; font: 400 0.82rem/1.45 var(--font-body);
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: 1.2rem 1.9rem 1.3rem 1.6rem;
+}
+.stop:nth-child(even) .stop__card { border-radius: 1.9rem 1.2rem 1.7rem 1.3rem; }
+.stop.is-active .stop__card { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); }
+.stop__card p { margin: 0; }
+.stop__caps { display: flex; justify-content: center; gap: 0.6rem; height: var(--cap); margin-top: calc(var(--cap) / -2); }
+.closeup { width: var(--cap); height: var(--cap); overflow: visible; }
+.closeup__rim { fill: none; stroke: var(--paper); stroke-width: 4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 2px 6px rgba(14, 24, 30, 0.45)); }
+.stop.is-active .closeup__rim { stroke: var(--highlight); }
+.stop__card .stop__when { margin-top: 0.3rem; font: 600 0.7rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-accent); }
+.stop__place { margin: 0.2rem 0 0; font: 500 1.05rem/1.25 var(--font-display); }
+.stop__card .stop__subtitle { margin-top: 0.15rem; white-space: pre-line; font: 500 0.8rem/1.35 var(--font-display); color: var(--ink-soft); }
+.stop__body { margin-top: 0.5rem; text-align: left; }
+.stop__card .stop__body p { margin-bottom: 0.4rem; }
+.stop__body ul { margin: 0; padding-left: 1.1rem; }
+.stop__body li { margin-bottom: 0.25rem; }
+.stop__image { display: block; width: 100%; max-width: 15rem; margin: 0 auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: 0.8rem; }
+.stop__hint { display: block; margin-top: 0.3rem; font: 600 0.75rem var(--font-display); color: var(--accent); }
+/* Hidden until the box is hovered, focused or tapped. Hovering another box hides a focused one's details. */
+.stop__more { display: none; }
+.stop__card:is(:hover, :focus-within) .stop__more { display: block; animation: panel-in 0.2s ease-out; }
+.experience:has(.stop:hover) .stop:not(:hover) .stop__more { display: none; }
+
+/* Timeline bar: stays at the bottom of the screen while the tab is scrolled */
+.timeline { --lane: 1.6rem; position: sticky; bottom: 0; z-index: 3; align-self: end; grid-column: 1 / -1; padding: 0.5rem 0 0.4rem; background: var(--paper); }
+.timeline ol { list-style: none; margin: 0; padding: 0; }
+.timeline__track { position: relative; height: calc(var(--rows, 1) * var(--lane)); }
+.segment { position: absolute; left: var(--start); width: var(--length); top: calc(var(--row) * var(--lane)); height: calc(var(--lane) - 3px); padding: 0 1px; }
+.segment button {
+  display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; white-space: nowrap; cursor: pointer;
+  font: 600 0.65rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase;
+  background: var(--zone-bg); color: var(--zone-ink); border: 1px solid var(--ink-soft); border-radius: 0.8rem 0.4rem 0.9rem 0.5rem;
+}
+.segment.is-active button { background: var(--highlight); color: var(--on-light); }
+.timeline .timeline__years { display: flex; margin-top: 0.15rem; font: 600 0.72rem var(--font-display); color: var(--ink-soft); }
+.timeline__years li { flex: 1; padding-left: 0.25rem; border-left: 1px solid var(--line); }
+@media (max-width: 599px) { .segment button { font-size: 0; } .timeline__years { font-size: 0.62rem; } }
+
+/* Map: Robinson world */
+.chart { display: block; width: 100%; max-height: 40dvh; }
+.chart__land { fill: var(--land); }
+.chart__water { fill: var(--water); }
+/* The home water takes the blue of its box's ocean layer, with a white edge so the deep blues show on black */
+.chart__highlight { fill: var(--zone-bg); stroke: #fff; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.chart__dot { fill: var(--paper); stroke: var(--land); stroke-width: 2; cursor: pointer; }
+.chart__dot.is-active { fill: var(--highlight); }
+.map-credit { margin: 0.3rem 0 0; text-align: center; font: 400 0.68rem var(--font-display); color: var(--ink-soft); }
+.leader { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.leader__halo { fill: none; stroke: #fff; stroke-width: 4; }
+.leader__line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.leader__end { fill: var(--ink); }
+.leader .is-active .leader__line { stroke: var(--highlight); stroke-width: 2.6; }
+.leader .is-active .leader__end { fill: var(--highlight); }
+
+@media (min-width: 900px) {
+  .experience { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr) minmax(15rem, 1fr); grid-template-rows: auto 1fr auto; }
+  .experience .section__head { grid-column: 2; grid-row: 1; text-align: center; }
+  .experience .section__head h2 { font-size: clamp(1.4rem, 2.2vw, 2rem); margin: 0; }
+  .stops { align-self: start; }
+  #stops-left { grid-column: 1; grid-row: 1 / 3; }
+  #stops-right { grid-column: 3; grid-row: 2; } /* starts level with the map, so its lines clear the heading */
+  .experience__map { grid-column: 2; grid-row: 2; align-self: start; }
+  .chart { max-height: none; }
+  .leader { display: block; }
+  /* Details drop over whatever is below, so nothing shifts; the lowest box in a column opens upward instead */
+  .stop__more {
+    position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% - 0.4rem); margin: 0; padding: 0.7rem 0.9rem;
+    background: var(--paper); border: 1.5px solid var(--highlight); border-radius: 1rem; box-shadow: 0 0.6rem 1.6rem rgba(14, 24, 30, 0.25);
+  }
+  .stop:last-child:not(:only-child) .stop__more { top: auto; bottom: calc(100% - 1px); }
+  .stop:last-child:not(:only-child) .stop__more::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--cap) / 2); } /* keeps the hover while the pointer crosses */
+}
+
+/* ---------- About ---------- */
+.about { display: grid; gap: 2.5rem; align-items: start; }
+@media (min-width: 760px) { .about { grid-template-columns: 16rem 1fr; } }
+.portrait {
+  aspect-ratio: 4 / 5; max-width: 16rem; overflow: hidden;
+  border-radius: 0; /* plain rectangle; the old blob was 46% 54% 42% 58% / 52% 40% 60% 48% */
+  background: var(--soft); display: grid; place-items: center;
+  font: 300 4rem var(--font-display); color: var(--accent);
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.about__text { max-width: 40rem; }
+.about__text h3 { margin-top: 2rem; }
+
+.pebbles { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0 0 2rem; }
+.pebbles li {
+  padding: 0.35rem 1rem; background: var(--pebble-bg); border: 1.5px solid var(--leaf-strong);
+  color: var(--ink); font: 500 0.95rem var(--font-display);
+  border-radius: 1.2rem 0.9rem 1.3rem 0.8rem;
+}
+.pebbles li:nth-child(even) { border-radius: 0.9rem 1.3rem 0.8rem 1.2rem; }
+
+/* ---------- Projects ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.filter {
+  font: 500 0.95rem var(--font-display); color: var(--ink); cursor: pointer;
+  padding: 0.45rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent;
+}
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* Carousel: one row of cards, 1 / 2 / 3 across by screen width. The padding leaves room for the card hover lift. */
+.carousel__viewport { overflow: clip; padding: 0.5rem; margin: -0.5rem; touch-action: pan-y pinch-zoom; }
+.projects {
+  --per-view: 1; --gap: 1.5rem;
+  list-style: none; margin: 0; padding: 0; display: flex; gap: var(--gap);
+}
+.projects > li { flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view)); min-width: 0; }
+@media (min-width: 600px) { .projects { --per-view: 2; } }
+@media (min-width: 900px) { .projects { --per-view: 3; } }
+.carousel__controls { display: flex; justify-content: center; gap: 0.8rem; margin-top: 1.5rem; }
+.carousel__controls[hidden] { display: none; }
+.carousel__arrow {
+  width: 3rem; height: 2.6rem; font: 500 1.2rem var(--font-display); color: var(--ink); cursor: pointer;
+  background: transparent; border: 1.5px solid var(--ink); border-radius: 1.4rem 0.9rem 1.5rem 1rem;
+}
+.carousel__arrow:hover { background: var(--ink); color: var(--paper); }
+.card {
+  display: flex; flex-direction: column; height: 100%;
+  padding: 1.6rem; background: var(--paper); border: 1.5px solid var(--line);
+  border-radius: 1.5rem 2.5rem 1.5rem 2rem;
+  transition: transform 0.25s, border-color 0.25s;
+}
+.projects li[data-shape="1"] .card { border-radius: 2.5rem 1.5rem 2.2rem 1.5rem; }
+.projects li[data-shape="2"] .card { border-radius: 1.8rem 1.8rem 2.6rem 1.2rem; }
+.card:hover { transform: translateY(-4px) rotate(-0.4deg); border-color: var(--accent); }
+/* The title is a button stretched over the whole tile (::after), so the entire tile is clickable */
+.card { position: relative; cursor: pointer; }
+.card__open { all: unset; cursor: pointer; }
+.card__open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card:has(.card__open:focus-visible) { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.card__open:focus-visible { outline: none; }
+.card__more { font: 600 0.9rem var(--font-display); color: var(--accent); }
+.card:hover .card__more { color: var(--ink); }
+/* Optional thumbnail at the top of a card (the globe GIF is 2:1) */
+.card__image { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 1rem; margin-bottom: 1rem; background: var(--paper-deep); }
+.card__type { font-family: var(--font-display); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-accent); }
+.card h3 { margin: 0.4rem 0 0.5rem; }
+.card__meta { font-family: var(--font-display); font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 0.8rem; }
+.card p { flex: 1; font-size: 0.9rem; line-height: 1.5; } /* smaller summary text */
+.card__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+.card__tags li { font-family: var(--font-display); font-size: 0.8rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--paper-deep); color: var(--ink-soft); }
+
+/* ---------- Project details dialog (opens from a project tile) ---------- */
+.dialog {
+  width: min(46rem, calc(100% - 2rem)); max-height: 90dvh; padding: clamp(1.4rem, 4vw, 2.2rem); margin: auto;
+  background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); border-radius: 2rem 2.5rem 1.8rem 2.2rem;
+  box-shadow: 0 1.5rem 4rem rgba(14, 24, 30, 0.35); overflow-y: auto; overscroll-behavior: contain;
+}
+.dialog[open] { animation: panel-in 0.25s ease-out; }
+.dialog::backdrop { background: rgba(14, 24, 30, 0.55); backdrop-filter: blur(3px); }
+body:has(.dialog[open]) .page { overflow: hidden; }
+.dialog__close {
+  position: sticky; top: 0; float: right; z-index: 1; width: 2.4rem; height: 2.4rem; margin: -0.6rem -0.6rem 0 0.5rem;
+  display: grid; place-items: center; font: 400 1.6rem/1 var(--font-display); color: var(--ink);
+  background: var(--paper-deep); border: 1.5px solid var(--line); border-radius: 50%; cursor: pointer;
+}
+.dialog__close:hover { background: var(--ink); color: var(--paper); }
+/* Show the whole picture (maps and charts shouldn't be cropped), but never taller than ~half the screen */
+.dialog__image { display: block; width: 100%; height: auto; max-height: 50dvh; object-fit: contain; border-radius: 1rem; margin-bottom: 1.2rem; background: var(--paper-deep); }
+/* Cycling banner (several pictures): the pictures crossfade inside one fixed frame, with a caption and dots beneath */
+.slides { margin-bottom: 1.2rem; }
+.slides__frame { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 50dvh; border-radius: 1rem; overflow: hidden; background: var(--paper-deep); }
+.slides__item { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.7s ease; }
+.slides__item.is-active { opacity: 1; }
+.slides__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; min-height: 1.4rem; }
+.slides__caption { margin: 0; font: 400 0.85rem var(--font-display); color: var(--ink-soft); }
+.slides__dots { display: flex; gap: 0.5rem; margin-left: auto; }
+.slides__dot { width: 0.7rem; height: 0.7rem; padding: 0; border-radius: 50%; border: 1.5px solid var(--ink-soft); background: transparent; cursor: pointer; }
+.slides__dot[aria-current="true"] { background: var(--ink); border-color: var(--ink); }
+.dialog h2 { margin: 0.4rem 0 0.4rem; font-size: clamp(1.6rem, 3.5vw, 2.1rem); }
+.dialog h3 { margin: 1.3rem 0 0.4rem; font: 600 1.05rem var(--font-display); }
+.dialog p { margin: 0; }
+.dialog__overview { margin: 0; padding-left: 1.2rem; }
+.dialog__overview li { margin-bottom: 0.35rem; }
+.dialog__overview li::marker { color: var(--paired-2); }
+.dialog p + .dialog__overview { margin-top: 0.5rem; padding-left: 2.4rem; list-style-type: circle; } /* sub-bullets under an overviewIntro */
+.button {
+  display: inline-block; margin-top: 1.5rem; padding: 0.6rem 1.4rem; border-radius: 999px;
+  font: 600 0.95rem var(--font-display); text-decoration: none; color: var(--paper); background: var(--ink); border: 1.5px solid var(--ink);
+}
+.button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Reflections ---------- */
+.journal { display: grid; gap: 0; max-width: 46rem; }
+.divider { max-width: 46rem; margin: 0 0 1.5rem; border: 0; border-top: 1px solid var(--line); }
+.coming-soon { max-width: 46rem; color: var(--ink-soft); }
+.entry { padding: 1.8rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.3rem 2rem; }
+.entry:last-child { border-bottom: 1px solid var(--line); }
+@media (min-width: 640px) { .entry { grid-template-columns: 8rem 1fr; } }
+.entry time { font-family: var(--font-display); font-weight: 500; color: var(--text-accent); padding-top: 0.2rem; }
+.entry h3 { margin-bottom: 0.4rem; }
+.entry details summary { cursor: pointer; color: var(--accent); font: 500 1rem var(--font-display); width: fit-content; }
+.entry details[open] summary { margin-bottom: 0.8rem; }
+
+/* ---------- Footer: at the end of the scrolling page (not pinned) ----------
+   One row: "Let's connect!" + links on the left; logos with the copyright beneath them on the right.
+   On narrow screens the right block wraps below the left one. */
+.site-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2rem;
+  padding: 1.4rem var(--gutter); font: 400 0.9rem var(--font-display); color: var(--ink-soft);
+  background: var(--paper-deep); border-top: 1px solid var(--line);
+}
+.footer-connect { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.2rem; }
+.footer-connect__text { margin: 0; color: var(--ink); font-weight: 500; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; list-style: none; margin: 0; padding: 0; }
+.footer-links a { color: var(--ink); font-weight: 500; text-decoration-color: var(--paired-2); }
+.footer-links a:hover { color: var(--accent); }
+.footer-note { margin: 0; font-size: 0.75rem; }
+.footer-note + .footer-note { margin-top: -0.6rem; } /* the two small lines sit together under the logos */
+.footer-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 0.8rem; text-align: right; margin-left: auto; }
+.footer-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.6rem 1.8rem; list-style: none; margin: 0; padding: 0; }
+/* One shared height keeps the row even; multiply lets each logo's white background take on the footer tint */
+.footer-logos img { display: block; height: 1.5rem; width: auto; mix-blend-mode: multiply; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

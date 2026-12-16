@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charlotte Klein · ePortfolio</title>
+  <meta name="description" content="[Placeholder] ePortfolio of Your Name: experience, projects and reflections.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#about" aria-label="Charlotte Klein, back to About">
+      <!-- Whirlpool: a spiral of half-circles that grow outward -->
+      <svg class="brand__swirl" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 16a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0a7.5 7.5 0 0 1 15 0a10 10 0 0 1-20 0" />
+      </svg>
+      <span>Charlotte Klein</span>
+    </a>
+    <!-- Tabs: data-tab matches the panel id (panel-<name>) and the URL hash (#<name>) -->
+    <div class="tabs" role="tablist" aria-label="Main">
+      <button type="button" class="tab" role="tab" id="tab-about" data-tab="about" aria-controls="panel-about">About</button>
+      <button type="button" class="tab" role="tab" id="tab-experience" data-tab="experience" aria-controls="panel-experience">Experience</button>
+      <button type="button" class="tab" role="tab" id="tab-projects" data-tab="projects" aria-controls="panel-projects">Projects</button>
+      <button type="button" class="tab" role="tab" id="tab-reflections" data-tab="reflections" aria-controls="panel-reflections">Reflections</button>
+    </div>
+  </header>
+
+  <!-- .page scrolls under the pinned banner; the footer sits at the end of it, so it only shows when you scroll down -->
+  <div class="page">
+  <main id="main">
+    <!-- About (landing tab) -->
+    <section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" tabindex="-1">
+      <div class="panel__inner">
+        <header class="section__head">
+          <p class="eyebrow">About</p>
+          <h2>Hello, I'm Charlotte Klein</h2>
+        </header>
+
+        <div class="about">
+          <div class="portrait">
+            <img src="assets/portrait.jpg" alt="Photo of Charlotte Klein.">
+          </div>
+          <div class="about__text">
+            <p>I'm pursuing a dual master's degree in Geodata Science and Geoinformatics through the
+            <a href="https://www.master-cde.eu/" target="_blank" rel="noopener">Copernicus Master’s in Digital Earth Program</a>
+              as an Erasmus+ scholar, studying at the University of Salzburg and the University of South Brittany.</p>
+            <p>I love combining data science and remote sensing to predict, understand, and inform resiliency around environmental hazards,
+               especially in water resources and/or coastal environments.</p>
+            <p>I received my B.S. in Environmental Science and B.S. in Spatial Data Science & Technology from the University of Oregon (USA) in 2022
+               before working for four years as a Data Scientist on a groundwater modeling team at the environmental consulting firm, WSP.</p> 
+            <p>In my free time you can find me exploring the beautiful nature around Salzburg, either hiking, running, biking, swimming, or climbing.</p>
+            <h3>Things I care about</h3>
+            <ul class="pebbles" id="interests"></ul>
+            <!-- <h3>Skills</h3>
+            <ul class="pebbles" id="skills"></ul> -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience: intro + map -->
+    <section id="panel-experience" class="panel" role="tabpanel" aria-labelledby="tab-experience" tabindex="-1" hidden>
+      <div class="panel__inner">
+        <div class="experience">
+          <!-- On wide screens the heading and map stack in the middle, between the two box lists -->
+          <header class="section__head">
+            <p class="eyebrow">Experience</p>
+            <h2>Professional and Research Experience</h2>
+          </header>
+          <figure class="experience__map">
+            <svg id="chart" class="chart" viewBox="0 0 1000 507" role="img" aria-label="World map in the Robinson projection, with my home waters marked"></svg>
+            <p class="map-credit">Land: Natural Earth &middot; Water: USGS, &copy; OpenStreetMap contributors</p>
+          </figure>
+
+          <!-- One box per experience, filled in by js/main.js. Right comes first so phones list newest first. -->
+          <ol class="stops" id="stops-right" aria-label="Experience in Europe"></ol>
+          <ol class="stops" id="stops-left" aria-label="Experience in the United States"></ol>
+
+          <div class="timeline" id="timeline">
+            <ol class="timeline__track" id="timeline-track" aria-label="Timeline, oldest first"></ol>
+            <ol class="timeline__years" id="timeline-years" aria-hidden="true"></ol>
+          </div>
+          <!-- Lines from each close-up to its spot on the map, drawn by js/main.js -->
+          <svg id="leader" class="leader" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="panel-projects" class="panel" role="tabpanel" aria-labelledby="tab-projects" tabindex="-1" hidden>
+      <div class="panel__inner">
+        <header class="section__head">
+          <p class="eyebrow">Projects</p>
+          <h2>Selected Projects</h2>
+        </header>
+
+        <!-- Filter buttons, hidden for now: uncomment to bring them back. main.js already handles them; they match each project's type in data.js
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="academic" aria-pressed="false">Academic</button>
+          <button type="button" class="filter" data-filter="professional" aria-pressed="false">Professional</button>
+        </div>
+        -->
+
+
+        <div class="carousel" id="project-carousel" role="group" aria-roledescription="carousel" aria-label="Projects">
+          <div class="carousel__viewport">
+            <ul class="projects" id="project-list"></ul>
+          </div>
+          <div class="carousel__controls">
+            <button type="button" class="carousel__arrow" data-step="-1" aria-label="Previous project">&larr;</button>
+            <button type="button" class="carousel__arrow" data-step="1" aria-label="Next project">&rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reflections -->
+    <section id="panel-reflections" class="panel" role="tabpanel" aria-labelledby="tab-reflections" tabindex="-1" hidden>
+      <div class="panel__inner">
+        <header class="section__head">
+          <p class="eyebrow">Reflections</p>
+          <h2>Learning journal</h2>
+        </header>
+
+        <!-- Uncomment when reflections exist (and remove the coming-soon lines below); see the reflections block in js/data.js -->
+        <!-- <div class="journal" id="journal"></div> -->
+
+        <hr class="divider">
+        <p class="coming-soon">Reflections coming soon! Check back to hear about my CDE experience in BIPs, excursions, summer schools, and internships.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-connect">
+      <p class="footer-connect__text">Let's connect! Reach out to me here:</p>
+      <ul class="footer-links" aria-label="Contact">
+        <li><a href="mailto:charlotte.klein@stud.plus.ac.at">Email</a></li>
+        <li><a href="https://www.linkedin.com/in/charlotte-klein1/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/charlotteklein" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+    <div class="footer-meta">
+      <ul class="footer-logos" aria-label="Partner institutions and funder">
+        <li><img src="assets/logo_usbg.png" alt="University of Salzburg" width="900" height="229"></li>
+        <li><img src="assets/logo_ubs.png" alt="Université Bretagne Sud" width="218" height="123"></li>
+        <li><img src="assets/logo_eu_cofund.jpg" alt="Co-funded by the European Union" width="800" height="172"></li>
+      </ul>
+      <p class="footer-note">Co-funded by the European Union, Erasmus Mundus Joint Master (EMJM)</p>
+      <p class="footer-note">© Charlotte Klein <span id="year"></span> · Hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Project details: filled in by js/main.js when a project tile is clicked -->
+  <dialog id="project-dialog" class="dialog" aria-labelledby="project-dialog-title">
+    <button type="button" class="dialog__close" data-close aria-label="Close project details">&times;</button>
+    <div id="project-dialog-body"></div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/map-shapes.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
