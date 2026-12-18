@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,600&family=IBM+Plex+Serif:wght@400;500&display=swap">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -73,16 +73,16 @@
           <!-- On wide screens the heading and map stack in the middle, between the two box lists -->
           <header class="section__head">
             <p class="eyebrow">Experience</p>
-            <h2>Professional and Research Experience</h2>
+            <h2>Professional and Educational Experience</h2>
           </header>
           <figure class="experience__map">
             <svg id="chart" class="chart" viewBox="0 0 1000 507" role="img" aria-label="World map in the Robinson projection, with my home waters marked"></svg>
             <p class="map-credit">Land: Natural Earth &middot; Water: USGS, &copy; OpenStreetMap contributors</p>
           </figure>
 
-          <!-- One box per experience, filled in by js/main.js. Right comes first so phones list newest first. -->
-          <ol class="stops" id="stops-right" aria-label="Experience in Europe"></ol>
-          <ol class="stops" id="stops-left" aria-label="Experience in the United States"></ol>
+          <!-- One box per experience, filled in by js/main.js. On phones the two lists merge, newest first. -->
+          <ol class="stops" id="stops-right" aria-label="Graduate study and research"></ol>
+          <ol class="stops" id="stops-left" aria-label="Work and undergraduate study"></ol>
 
           <div class="timeline" id="timeline">
             <ol class="timeline__track" id="timeline-track" aria-label="Timeline, oldest first"></ol>

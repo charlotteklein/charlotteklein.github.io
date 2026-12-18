@@ -1,32 +1,66 @@
 
 const PORTFOLIO = {
   // Experience: the page shows these as boxes around the map (waters in the Americas on the left, others on the
-  // right), newest on top, with a timeline bar underneath.
+  // right; side: "left" or "right" overrides that), newest on top, with a timeline bar underneath.
   // Required: year ("2021", "2023-2026" or "2026-present"), place, coords.
   // Optional: subtitle (under the place), note, image (a path such as "assets/photo.jpg") with imageAlt (its alt
   // text; defaults to the place name), and details.
-  // details: a bulleted list of sub-items shown under the note (e.g. several roles at one place).
+  // Timeline bar only: label (name on the segment; defaults to place) and barEnd (where the segment stops, as a
+  // decimal year, e.g. 2022.5 for mid-2022; defaults to the last year in "year").
+  // details: roles held at one place, shown under the note, each as { title, when, text }.
+  // skills: a bulleted list shown under the note, with skillsTitle as its optional heading.
+  // waterLabel: replaces the water names shown on the line between the close-up and the year.
   // The note, details and image open when the box is hovered, focused or tapped.
-  // alwaysShow: true keeps them on the box all the time.
   // waters: the home water(s) shown close up on top of the box, by name; each name needs a shape in js/map-shapes.js.
-  // A note or a detail can hold links: write [link text](https://address) inside it.
+  // A note or a detail's text can hold links: write [link text](https://address) inside it, or (#projects) for a tab.
   experience: [
-    { year: "2018-2022", place: "University of Oregon",   subtitle: "B.S. Environmental Science,\nB.S. Spatial Data Science & Technology\nAwarded with Honors",
+    { year: "2018-2022", barEnd: 2022.5, place: "University of Oregon",subtitle: "B.S. Environmental Science,\nB.S. Spatial Data Science & Technology\nAwarded with Honors\nPhi Beta Kappa",
       note: "",
       details: [
-        "Research Assistant, Soil and Water Lab (2019-2022): zinc contamination in Eugene-Springfield waterways",
-        "Geospatial Research Assistant, Science, Environment, and Society Lab (2021-2022): mapping carceral wildland firefighting in Oregon",
-        "Teaching and Lab Assistant, Biology 212 (2020-2021)",
-        "Common Adventure Program Coordinator (2019-2022): outdoor safety clinics for 150+ students a year"
+        { title: "Teaching and Lab Assistant", when: "2020-2021",
+          text: "Biology 212: Organisms. Explained scientific concepts to 300+ students in lectures, labs and office hours, and made instructional videos to support the course." },
+        { title: "Common Adventure Program Coordinator", when: "2019-2022",
+          text: "Taught outdoor safety and trip-planning clinics to 150+ students a year." },
+        { title: "Lane County Search and Rescue", when: "2019-2020",
+          text: "Trained and volunteered to find people missing in the wilderness." }
       ],
       coords: [44.0448, -123.0726], waters: ["Willamette River"] },
-    { year: "2021", place: "Oregon Coastal and Ocean Information Network", subtitle: "Intern", image: "assets/OCOIN.jpg", imageAlt: "OCOIN's Coastal Research Explorer map tool", note: "Linking Oregon's coastal and ocean research through online mapping tool, webinars, and newsletters: [OCOIN.](https://www.ocoin.info/)", coords: [44.6225, -124.0444], waters: ["Yaquina Bay"] },
+    { year: "2019-2022", barEnd: 2022.5, place: "Soil and Water Lab", side: "right", subtitle: "Research Assistant\nUniversity of Oregon",
+      note: "Studied surface water pollution across Eugene-Springfield, leading to an award-winning thesis on the extent and sources of zinc contamination. [See it on the Projects page](#projects).",
+      skills: [
+        "Contaminant distribution analysis in Python and ArcGIS Pro",
+        "Literature review and data wrangling",
+        "Interactive web mapping with Mapbox, HTML and CSS",
+        "Presenting findings to municipal and county officials"
+      ],
+      coords: [44.0448, -123.0726], waters: ["Willamette River"] },
+    { year: "2021-2022", barEnd: 2022.5, place: "Science, Environment, and Society Lab", label: "SES Lab", side: "right", subtitle: "Geospatial Research Assistant\nUniversity of Oregon",
+      note: "Managed the spatial data for a project mapping deployments of incarcerated wildland firefighting crews across Oregon. [See it on the Projects page](#projects).",
+      skills: [
+        "Database management with SQL and Access",
+        "Record linkage and data deduplication",
+        "Geoprocessing and quality assurance in ArcGIS Pro",
+        "Map and infographic design",
+        "Documenting data management protocols"
+      ],
+      coords: [44.0448, -123.0726], waters: ["Willamette River"] },
+    { year: "2021",place: "Oregon Coastal and Ocean Information Network", label: "OCOIN",subtitle: "Intern", image: "assets/OCOIN.jpg", imageAlt: "OCOIN's Coastal Research Explorer map tool", note: "Linking Oregon's coastal and ocean research through online mapping tool, webinars, and newsletters: [OCOIN.](https://www.ocoin.info/)", coords: [44.6225, -124.0444], waters: ["Yaquina Bay"] },
     { year: "2023-2026", place: "WSP USA", subtitle: "Associate Consultant, Data Science",
       note: "Data science lead for groundwater modeling, monitoring and remediation projects, automating analysis and reporting with Python and GIS.",
-      alwaysShow: true,
+      skills: [
+        "Automating data wrangling, model visualization and calibration statistics in Python",
+        "LiDAR processing, spatial statistics and spatio-temporal animations",
+        "Cartographic design with the ESRI suite and Earth Volumetric Studio",
+        "GeoPandas, scikit-learn, Matplotlib and ArcPy",
+        "3D plume interpolation and quarterly monitoring reports for regulators",
+        "Version control with GitHub"
+      ],
       coords: [47.6062, -122.3321], waters: ["Puget Sound"] },
-    { year: "2026-present", place: "Copernicus Master in Digital Earth", subtitle: "M.Sc., Erasmus+ Scholar\nYear one: University of Salzburg · Salzach\nYear two: University of South Brittany · Gulf of Morbihan",
+    { year: "2026-present", place: "Copernicus Master in Digital Earth", label: "CDE program",subtitle: "MSc Erasmus+ Scholar\nUniversity of Salzburg\nUniversity of South Brittany",
+      waterLabel: "Gulf of Morbihan and Salzach River",
       note: "Dual master's in Geodata Science and Geoinformatics, studying in Salzburg and Brittany.",
+      skillsTitle: "Core skills and technologies",
+      skills: ["Python", "ESA SNAP", "Google Earth Engine", "eCognition", "QGIS", "ArcGIS Pro", "GAMA", "PgAdmin"],
       coords: [47.8095, 13.0550], waters: ["Salzach", "Gulf of Morbihan"] }
   ],
 

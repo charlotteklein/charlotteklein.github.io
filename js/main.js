@@ -22,15 +22,16 @@
     return node;
   }
 
-  /* Turns "text [label](https://example.com) more text" into text plus safe links that open in a new tab.
-     Used for stop notes and details in data.js. */
+  /* Turns "text [label](https://example.com) more text" into text plus safe links. Web addresses open in a new tab;
+     "#<tab>" links switch tabs. Used for stop notes, details and project overviews in data.js. */
   function richText(str) {
     const parts = [];
-    const link = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+    const link = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|#[\w-]+)\)/g;
     let last = 0, match;
     while ((match = link.exec(str))) {
+      const external = !match[2].startsWith("#");
       parts.push(str.slice(last, match.index));
-      parts.push(el("a", { href: match[2], target: "_blank", rel: "noopener" }, match[1]));
+      parts.push(el("a", { href: match[2], target: external && "_blank", rel: external && "noopener" }, match[1]));
       last = link.lastIndex;
     }
     parts.push(str.slice(last));
@@ -49,18 +50,19 @@
 
   /* ---------- Experience: callouts around the map + timeline bar ----------
      One box per experience, capped by a round close-up of its home water and tied to that water on the world map.
-     Waters in the Americas put their box left of the map, the rest go right. Newest is on top. The bar underneath
+     Waters in the Americas put their box left of the map, the rest go right, unless the experience sets "side". A line
+     from the right to a water in the Americas curves around under the map. Newest is on top. The bar underneath
      runs oldest to newest, shaded from deep to shallow water. Hovering or focusing a box, its bar segment or its
      map dot highlights all of them. */
   const stops = data.experience || [];
-  const zoneNames = ["Sunlight", "Twilight", "Midnight", "Abyss"]; // ocean depth zones, newest first
+  const depthLevels = 4; // ocean depth shades (data-depth in style.css), newest first
   // "2018-2022" → [2018, 2022]; "2021" → [2021, 2021]; "2026-present" → [2026, this year]
   const span = (stop) => {
     const [from, to = from] = String(stop.year).split("-");
     return [Number(from), to === "present" ? new Date().getFullYear() : Number(to)];
   };
   const newestFirst = [...stops.keys()].sort((a, b) => span(stops[b])[0] - span(stops[a])[0]);
-  const depthOf = (index) => Math.min(newestFirst.indexOf(index), zoneNames.length - 1);
+  const depthOf = (index) => Math.min(newestFirst.indexOf(index), depthLevels - 1);
   const experience = document.querySelector(".experience");
   const chart = document.getElementById("chart");
   const leader = document.getElementById("leader");
@@ -79,6 +81,8 @@
     const names = watersOf(index);
     return names.length > 0 && names.reduce((sum, name) => sum + dotX(name), 0) / names.length < 400; // the world is 1000 wide
   };
+
+  const sideOf = (index) => stops[index].side || (inAmericas(index) ? "left" : "right");
 
   function closeUp(name, id) {
     const shape = MAP_SHAPES.waters[name];
@@ -121,36 +125,40 @@
     const names = watersOf(index);
     const body = [
       stop.note ? el("p", null, richText(stop.note)) : null,
-      stop.details?.length ? el("ul", null, stop.details.map((d) => el("li", null, richText(d)))) : null,
+      stop.skillsTitle ? el("h4", null, stop.skillsTitle) : null,
+      stop.skills?.length ? el("ul", { class: "stop__skills" }, stop.skills.map((skill) => el("li", null, skill))) : null,
+      stop.details?.length ? el("ul", { class: "stop__roles" }, stop.details.map((role) => el("li", null,
+        el("h4", null, role.title),
+        el("p", { class: "stop__when" }, role.when),
+        el("p", null, richText(role.text))
+      ))) : null,
       stop.image ? el("img", { class: "stop__image", src: stop.image, alt: stop.imageAlt || stop.place, loading: "lazy" }) : null
     ].filter(Boolean);
-    const hidden = body.length && !stop.alwaysShow;
 
     const card = el("article", { class: "stop__card", tabindex: "0", "aria-labelledby": `stop-${index}` },
       el("div", { class: "stop__caps" }, names.map((name, n) => closeUp(name, `closeup-${index}-${n}`))),
-      el("p", { class: "stop__when" }, `${stop.year} · ${names.join(" + ")}`),
+      el("p", { class: "stop__when" }, el("em", null, `Local Waterbody: ${stop.waterLabel || names.join(" + ")}`), `\n${stop.year}`), // water first, under its close-up
       el("h3", { class: "stop__place", id: `stop-${index}` }, stop.place),
       stop.subtitle ? el("p", { class: "stop__subtitle" }, stop.subtitle) : null,
-      body.length && stop.alwaysShow ? el("div", { class: "stop__body" }, body) : null,
-      hidden ? el("span", { class: "stop__hint", "aria-hidden": "true" }, "Details +") : null,
-      hidden ? el("div", { class: "stop__body stop__more" }, body) : null
+      body.length ? el("span", { class: "stop__hint", "aria-hidden": "true" }, "Details +") : null,
+      body.length ? el("div", { class: "stop__body stop__more" }, body) : null
     );
     card.addEventListener("keydown", (event) => { if (event.key === "Escape") document.activeElement.blur(); });
 
-    const box = el("li", { class: "stop", "data-index": index, "data-depth": depthOf(index) }, card);
+    // --rank keeps phones, where the two columns merge into one, listed newest first
+    const box = el("li", { class: "stop", "data-index": index, "data-depth": depthOf(index), style: `--rank: ${newestFirst.indexOf(index) + 1}` }, card);
     linkHighlight(box, index);
     return box;
   }
 
-  fillList("stops-left", newestFirst.filter(inAmericas), stopBox);
-  fillList("stops-right", newestFirst.filter((index) => !inAmericas(index)), stopBox);
+  ["left", "right"].forEach((side) => fillList(`stops-${side}`, newestFirst.filter((index) => sideOf(index) === side), stopBox));
 
   // The bar: one segment per experience, at least a year wide; overlapping ones drop to a second row.
   function initTimeline() {
     if (!stops.length) return;
     const spans = stops.map((stop, index) => {
       const [from, to] = span(stop);
-      return { index, from, end: Math.max(to, from + 1) };
+      return { index, from, end: stop.barEnd ?? Math.max(to, from + 1) };
     }).sort((a, b) => a.from - b.from || b.end - a.end);
     const first = spans[0].from;
     const total = Math.max(...spans.map((s) => s.end)) - first;
@@ -161,7 +169,7 @@
       if (row < 0) row = rowEnds.length;
       rowEnds[row] = end;
       const segment = el("li", { class: "segment", "data-index": index, "data-depth": depthOf(index), style: `--start: ${((from - first) / total) * 100}%; --length: ${((end - from) / total) * 100}%; --row: ${row}` },
-        el("button", { type: "button", "aria-label": `${stops[index].place}, ${stops[index].year}`, title: stops[index].place, onclick: () => cardFor(index).focus() }, zoneNames[depthOf(index)])
+        el("button", { type: "button", "aria-label": `${stops[index].place}, ${stops[index].year}`, title: stops[index].place, onclick: () => cardFor(index).focus() }, stops[index].label || stops[index].place)
       );
       linkHighlight(segment, index);
       return segment;
@@ -187,10 +195,17 @@
   }
 
   // A line from each close-up to its dot (hidden by CSS on narrow screens). The close-up nearest the map leaves
-  // sideways along the top edge of its box; a second one goes up and over its neighbour.
+  // sideways along the top edge of its box; a second one goes up and over its neighbour. From the right side to the
+  // Americas, the line swings under the map and comes up through the Pacific.
   function drawLeaders() {
     if (!experience.offsetParent) return; // another tab is showing
     const base = experience.getBoundingClientRect();
+    const map = chart.getBoundingClientRect();
+    const [mapLeft, mapTop] = [map.left - base.left, map.top - base.top];
+    const credit = document.createRange(); // the map credit's text, which the curves must pass below
+    credit.selectNodeContents(experience.querySelector(".map-credit"));
+    const under = credit.getBoundingClientRect();
+    let detours = 0; // each further curve runs outside the one before, so they don't cross
     const centre = (node) => {
       const box = node.getBoundingClientRect();
       return [box.left + box.width / 2 - base.left, box.top + box.height / 2 - base.top, box.width / 2];
@@ -208,7 +223,19 @@
         const points = nearest
           ? [[cx + side * r, cy], [edge, cy], [x, y]]
           : [[cx, cy - r], [cx, cy - r - 8], [edge, cy - r - 8], [x, y]];
-        const path = points.map(([px, py], i) => `${i ? "L" : "M"}${px} ${py}`).join("");
+        const around = !onLeft && inAmericas(Number(stop.dataset.index));
+        if (around) points.pop(); // the curve below takes the place of the straight run to the dot
+        let path = points.map(([px, py], i) => `${i ? "L" : "M"}${px} ${py}`).join("");
+        if (around) {
+          const turnX = mapLeft + map.width * 0.08;
+          const lowX = Math.max(under.left - base.left + 20, turnX + 100); // leaves room for a round turn
+          const highX = under.right - base.left + 8;
+          const lowY = Math.max(cy, under.bottom - base.top + 14 + 20 * detours);
+          const midX = (edge + highX) / 2;
+          path += `C${midX} ${cy} ${midX} ${lowY} ${highX} ${lowY}L${lowX} ${lowY}` +
+            `C${turnX} ${lowY} ${turnX - 24 * detours} ${mapTop + map.height * 0.8} ${x} ${y}`;
+          detours++;
+        }
         return svg("g", { "data-index": stop.dataset.index },
           svg("path", { d: path, class: "leader__halo" }),
           svg("path", { d: path, class: "leader__line" }),
